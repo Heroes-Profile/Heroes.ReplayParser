@@ -37,11 +37,11 @@ namespace Heroes.ReplayParser.MPQFiles
                         return;
 
                     for (var i = 0; i < replay.Players.Length; i++)
-                        if (replayDetailsStructure.dictionary[0].optionalData.array[i].dictionary[9].optionalData != null)
-                            replay.ClientListByWorkingSetSlotID[replayDetailsStructure.dictionary[0].optionalData.array[i].dictionary[9].optionalData.vInt.Value] = replay.Players[i];
-                        else
-                            // Less than 0.1% of replays seem to be missing this.  I'm not sure why
-                            return;
+                    {
+                        // Less than 0.1% of replays seem to be missing this, for every player.  I'm not sure why, but in replays that have it, it's the player's index
+                        var workingSetSlotID = replayDetailsStructure.dictionary[0].optionalData.array[i].dictionary[9].optionalData?.vInt ?? i;
+                        replay.ClientListByWorkingSetSlotID[workingSetSlotID] = replay.Players[i];
+                    }
 
                     replay.Map = replayDetailsStructure.dictionary[1].blobText;
                     // [2] - m_difficulty
